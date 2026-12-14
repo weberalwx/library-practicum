@@ -2,7 +2,16 @@ namespace Returns;
 
 public sealed class ReturnService
 {
-    private readonly LibraryTariff tariff = new();
+    private const int Limit = 300;
+    private readonly ITariff tariff;
+
+    public ReturnService() : this(new LibraryTariff()) { }
+
+    public ReturnService(ITariff tariff)
+    {
+        ArgumentNullException.ThrowIfNull(tariff);
+        this.tariff = tariff;
+    }
 
     public int Fee(Loan loan, DateOnly returned)
     {
@@ -14,11 +23,23 @@ public sealed class ReturnService
         if (days <= 0)
             return 0;
 
-        int rate = tariff.DailyRate(loan.Kind);
-        int amount = 0;
-        for (int i = 0; i < days; i++)
-            amount += rate;
+        int rate = GetRate(loan.Kind);
+        if (rate < 0)
+            throw new InvalidOperationException("Negative rate");
 
-        return Math.Min(amount, 300);
+        return (int)Math.Min((long)days * rate, Limit);
+    }
+
+    private int GetRate(BookKind kind)
+    {
+        try
+        {
+            return tariff.DailyRate(kind);
+        }
+        catch (IOException error)
+        {
+            throw new InvalidOperationException(
+                "Tariff unavailable", error);
+        }
     }
 }

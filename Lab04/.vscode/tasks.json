@@ -1,0 +1,14 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Lab04 Benchmark",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["run", "--project", "Benchmark", "-c", "Release", "--", "--save"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}

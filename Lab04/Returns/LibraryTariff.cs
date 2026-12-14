@@ -1,6 +1,6 @@
 namespace Returns;
 
-public sealed class LibraryTariff
+public sealed class LibraryTariff : ITariff
 {
     public int DailyRate(BookKind kind) => kind switch
     {

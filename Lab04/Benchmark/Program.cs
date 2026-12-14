@@ -31,8 +31,15 @@ long Run()
 for (int i = 0; i < 3; i++)
     Run();
 
+var log = new List<string>();
+void Report(string line)
+{
+    Console.WriteLine(line);
+    log.Add(line);
+}
+
 var times = new double[9];
-Console.WriteLine($"Operations per run: {sample.Length * repeats}");
+Report($"Operations per run: {sample.Length * repeats}");
 for (int i = 0; i < times.Length; i++)
 {
     long start = Stopwatch.GetTimestamp();
@@ -40,7 +47,14 @@ for (int i = 0; i < times.Length; i++)
     times[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     if (sum != expected)
         throw new InvalidOperationException($"Unexpected total: {sum}");
-    Console.WriteLine($"Run {i + 1}: {times[i]:F3} ms, sum={sum}");
+    Report($"Run {i + 1}: {times[i]:F3} ms, sum={sum}");
 }
 Array.Sort(times);
-Console.WriteLine($"Median: {times[times.Length / 2]:F3} ms");
+Report($"Median: {times[times.Length / 2]:F3} ms");
+
+if (args.Contains("--save"))
+{
+    var file = Path.Combine(AppContext.BaseDirectory, "timing.txt");
+    File.WriteAllLines(file, log);
+    Console.WriteLine($"Saved: {file}");
+}
