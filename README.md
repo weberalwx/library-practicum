@@ -6,7 +6,8 @@
 
 ```sh
 dotnet run --project Lab01/Library.Cli -c Release
-dotnet test Lab02/Lab02.sln -c Release
+dotnet build Lab02/Lab02.sln -c Release
+dotnet test Lab02/Lab02.sln -c Release --no-build
 python Lab03/check_model.py
 dotnet build Lab04/Lab04.sln -c Release
 dotnet test Lab04/Lab04.sln -c Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/lab04

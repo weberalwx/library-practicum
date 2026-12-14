@@ -20,8 +20,10 @@ jobs:
           python-version: '3.12'
       - name: Build and run the circulation example
         run: dotnet run --project Lab01/Library.Cli -c Release
+      - name: Build all interface, repository and service projects
+        run: dotnet build Lab02/Lab02.sln -c Release
       - name: Test interfaces, repositories and local HTTP requests
-        run: dotnet test Lab02/Lab02.sln -c Release
+        run: dotnet test Lab02/Lab02.sln -c Release --no-build
       - name: Check the library schema
         run: python Lab03/check_model.py
       - name: Build returns library
