@@ -1,0 +1,40 @@
+name: Library checks
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and run the circulation example
+        run: dotnet run --project Lab01/Library.Cli -c Release
+      - name: Test interfaces, repositories and local HTTP requests
+        run: dotnet test Lab02/Lab02.sln -c Release
+      - name: Check the library schema
+        run: python Lab03/check_model.py
+      - name: Build returns library
+        run: dotnet build Lab04/Lab04.sln -c Release
+      - name: Run unit tests with Coverlet
+        run: dotnet test Lab04/Lab04.sln -c Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/lab04
+      - name: Verify line and branch coverage
+        run: python tools/verify_coverage.py artifacts/lab04
+      - name: Measure fee calculation time
+        run: dotnet run --project Lab04/Benchmark -c Release --no-build | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: artifacts/lab04/**/coverage.cobertura.xml
